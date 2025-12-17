@@ -81,12 +81,43 @@ public class KosmosServer {
     }
 
     private void sendNotFound(OutputStream out) throws IOException {
-        String response = "HTTP/1.1 404 Not Found\r\n"
-                + "Conntent-Type: text/plain\r\n"
-                + "Content-Length: 9\r\n\r\n"
+        Path filePath = Paths.get(resourcePath.toString(), "/error/404.html");
+        byte[] fileBytes = Files.readAllBytes(filePath);
+
+        String headers = "HTTP/1.1 404 Not Found\r\n"
+                + "Content-Type: text/html; charset=utf-8\r\n"
+                + "Content-Length: " + fileBytes.length + "\r\n"
+                + "\r\n"
                 + "Not Found";
-        out.write(response.getBytes());
+
+        out.write(headers.getBytes(StandardCharsets.UTF_8));
+        out.write(fileBytes);
     }
+
+
+    public static void sendRedirectResponse(OutputStream out, String newLocation) throws IOException {
+        String responseHttp =
+                "HTTP/1.1 302 Found\r\n"
+                + "Location: " + newLocation + "\r\n"
+                + "Content-Type: text/html\r\n"
+                + "Content-Length: 0\r\n"
+                + "\r\n";
+
+        out.write(responseHttp.getBytes(StandardCharsets.UTF_8));
+    }
+
+    public static void sendRedirectResponse(OutputStream out, String newLocation, String[] cookie) throws IOException {
+        String responseHttp =
+                "HTTP/1.1 302 Found\r\n"
+                + "Location: " + newLocation + "\r\n"
+                + "Content-Type: text/html\r\n"
+                + "Set-Cookie: " + cookie[0] + "=" + cookie[1] + "; Max-Age=3600; Path=/; HttpOnly\r\n"
+                + "Content-Length: 0\r\n"
+                + "\r\n";
+
+        out.write(responseHttp.getBytes(StandardCharsets.UTF_8));
+    }
+
 
     public String getContentType(String filePath) {
         String[] filePathArray = filePath.split("\\.");
